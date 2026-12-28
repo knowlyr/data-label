@@ -20,7 +20,7 @@
 
 ## The Problem
 
-Annotation tools today force a painful choice: heavyweight platforms (Label Studio, Prodigy) that require servers and databases, or throwaway scripts with zero quality guarantees. Neither provides statistical agreement metrics or LLM-assisted acceleration out of the box.
+Annotation tools today force a painful choice: heavyweight server-based platforms that require dedicated infrastructure and databases, or throwaway scripts with zero quality guarantees. Neither provides statistical agreement metrics or LLM-assisted acceleration out of the box.
 
 **DataLabel** takes a different approach: generate a single HTML file, send it to annotators, get results back. No server. No Docker. No network required.
 

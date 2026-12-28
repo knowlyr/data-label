@@ -11,229 +11,30 @@
 
 <h1>DataLabel</h1>
 
-<h3>零服务器人机协同标注框架<br/>Serverless Human-in-the-Loop Annotation Framework</h3>
+<h3>零服务器人机协同标注框架</h3>
 
 <p><strong>LLM 预标注 · 多标注者一致性分析 · 离线 HTML 界面</strong><br/>
-<em>零依赖标注工具——LLM 辅助预标注、多标注者一致性指标、离线 HTML 界面</em></p>
+<em>生成独立离线 HTML 标注页面，支持 LLM 预标注、多策略合并与 IAA 一致性评估</em></p>
 
+[![CI](https://github.com/knowlyr/data-label/actions/workflows/ci.yml/badge.svg)](https://github.com/knowlyr/data-label/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/knowlyr-datalabel?color=blue)](https://pypi.org/project/knowlyr-datalabel/)
 [![Downloads](https://img.shields.io/pypi/dm/knowlyr-datalabel?color=green)](https://pypi.org/project/knowlyr-datalabel/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 <br/>
-[![Tests](https://img.shields.io/badge/tests-296_passed-brightgreen.svg)](#开发-development)
-[![MCP](https://img.shields.io/badge/MCP-12_Tools%20·%206_Resources%20·%203_Prompts-purple.svg)](#mcp-服务器-mcp-server)
-[![Annotation Types](https://img.shields.io/badge/Annotation_Types-5-orange.svg)](#标注类型-annotation-types)
-[![LLM Providers](https://img.shields.io/badge/LLM_Providers-3-red.svg)](#llm-辅助标注-llm-assisted-annotation)
+[![MCP](https://img.shields.io/badge/MCP-12_Tools%20·%206_Resources%20·%203_Prompts-purple.svg)](#mcp-服务器)
+[![Annotation Types](https://img.shields.io/badge/Annotation_Types-5-orange.svg)](#标注类型)
+[![LLM Providers](https://img.shields.io/badge/LLM_Providers-3-red.svg)](#llm-辅助标注)
 
-[官网介绍](https://knowlyr.com/opensource/data-label.html) · [摘要](#摘要-abstract) · [问题陈述](#问题陈述-problem-statement) · [形式化框架](#形式化框架-formal-framework) · [架构](#架构-architecture) · [核心创新](#核心创新-key-innovations) · [快速开始](#快速开始-quick-start) · [标注类型](#标注类型-annotation-types) · [LLM 辅助标注](#llm-辅助标注-llm-assisted-annotation) · [MCP 服务器](#mcp-服务器-mcp-server) · [生态系统](#生态系统-ecosystem) · [参考文献](#参考文献-references)
+[官网介绍](https://knowlyr.com/opensource/data-label.html) · [安装](#安装) · [快速开始](#快速开始) · [标注类型](#标注类型) · [LLM 辅助标注](#llm-辅助标注) · [MCP 服务器](#mcp-服务器) · [架构](#架构) · [形式化框架](#形式化框架) · [生态系统](#生态系统) · [参考文献](#参考文献)
 
 </div>
 
 ---
 
-## 摘要 / Abstract
+**DataLabel**（`knowlyr-datalabel`）是零服务器数据标注工具，可生成单个独立 HTML 文件，浏览器直接打开即可离线标注（基于 `localStorage` 断点续标）。支持 5 种标注类型、LLM 预标注与指南生成、多策略合并、可视化仪表盘以及多指标 IAA 一致性分析（Cohen's $\kappa$、Fleiss' $\kappa$、Krippendorff's $\alpha$）。
 
-高质量标注数据是监督学习和 RLHF 的基础，但现有标注工具面临两个矛盾：重量级平台（Label Studio / Prodigy）部署运维成本高，轻量工具则缺少质量保证机制。DataLabel 提出**零服务器标注范式** (serverless annotation paradigm)——生成独立 HTML 文件，浏览器直接打开即可标注，无需服务器、无需网络。
-
-系统实现「**Schema 定义 → LLM 预标注 → 人工校准 → 质量分析 → 一致性评估 → 冲突裁决**」的完整标注管线。通过 **LLM 预标注** (pre-labeling) 加速标注启动，通过**标注者间一致性分析** (Inter-Annotator Agreement, IAA) 量化标注质量，通过**多策略合并与冲突裁决** (adjudication) 产出高质量最终标签。
-
-> **DataLabel** implements a serverless annotation framework that generates self-contained HTML files for offline labeling. The system provides LLM-assisted pre-labeling (Kimi / OpenAI / Anthropic), 5 annotation types (scoring, single/multi-choice, text, ranking), multi-annotator result merging with 3 strategies, and rigorous IAA metrics (Cohen's $\kappa$, Fleiss' $\kappa$, Krippendorff's $\alpha$). Exposes 12 MCP tools, 6 resources, and 3 prompt templates for AI IDE integration.
-
----
-
-## 问题陈述 / Problem Statement
-
-数据标注领域面临三个结构性问题：
-
-| 根本性问题 | 形式化定义 | 现有工具局限 | DataLabel 的方法 |
-|:---|:---|:---|:---|
-| **部署壁垒**<br/>Deployment Barrier | 标注平台需要服务器、数据库、网络环境，部署成本 $\gg$ 标注本身 | Label Studio 需 Docker + PostgreSQL；Prodigy 需 Python 运行时 | 零服务器：生成独立 HTML，浏览器直接打开，离线可用 |
-| **冷启动延迟**<br/>Cold Start Latency | 标注员从零开始标注，前期效率低，标注指南编写耗时 | 无预标注能力，标注指南靠人工编写 | LLM 预标注 + 自动指南生成，人工从"校准"而非"从零标注"开始 |
-| **质量黑箱**<br/>Quality Opacity | 标注质量缺少量化指标，分歧处理凭经验 $\implies$ 一致性 $\kappa$ 未知 | 基础工具不提供 IAA，或仅支持两人比较 | 多指标一致性分析（Cohen's / Fleiss' $\kappa$ / Krippendorff's $\alpha$）+ LLM 分歧分析 + 可视化仪表盘 |
-
-> DataLabel 不是另一个标注平台。它是**标注数据的生产工具**——从 Schema 定义到最终标签的完整管线，零运维成本，质量可量化。
-
----
-
-## 形式化框架 / Formal Framework
-
-### 标注模型 / Annotation Model
-
-标注任务形式化为四元组 $\mathcal{L} = \langle X, Y, A, \phi \rangle$：
-
-| 符号 | 定义 | 说明 |
-|:---|:---|:---|
-| $X = \{x_1, \ldots, x_n\}$ | 待标注样本集 | 由 Schema 定义字段结构 |
-| $Y$ | 标签空间 | $Y \in \{\mathbb{R}, C, 2^C, \Sigma^*, S_k\}$，对应 5 种标注类型 |
-| $A = \{a_1, \ldots, a_m\}$ | 标注者集合 | 人工标注者 + LLM 预标注者 |
-| $\phi: X \times A \to Y$ | 标注函数 | $\phi(x, a)$ 为标注者 $a$ 对样本 $x$ 的标签 |
-
-五种标签空间对应五种标注类型：评分 ($\mathbb{R}$)、单选 ($C$)、多选 ($2^C$)、文本 ($\Sigma^*$)、排序 ($S_k$，$k$ 元素的全排列)。
-
-### 标注者间一致性 / Inter-Annotator Agreement (IAA)
-
-**Cohen's Kappa**（两标注者）：
-
-$$\kappa = \frac{p_o - p_e}{1 - p_e}$$
-
-其中 $p_o$ 为观测一致率，$p_e$ 为随机一致率。$\kappa > 0.8$ 表示高度一致，$\kappa < 0.4$ 表示标注指南需修订。
-
-**Fleiss' Kappa**（多标注者名义变量）：
-
-$$\kappa_F = \frac{\bar{P} - \bar{P}_e}{1 - \bar{P}_e}, \quad \bar{P} = \frac{1}{N} \sum_i P_i, \quad P_i = \frac{1}{n(n-1)} \sum_k n_{ik}(n_{ik} - 1)$$
-
-**Krippendorff's Alpha**（支持缺失数据、多类型量表）：
-
-$$\alpha = 1 - \frac{D_o}{D_e}$$
-
-其中 $D_o$ 为观测不一致度，$D_e$ 为期望不一致度。
-
-### 合并策略 / Merging Strategies
-
-多标注者结果合并支持三种策略：
-
-| 策略 | 评分 | 单选 | 多选 | 排序 |
-|:---|:---|:---|:---|:---|
-| **Majority** | 众数 | 众数 | 交集/并集 | Borda 计数 |
-| **Average** | 算术平均 | 众数 | 交集/并集 | Borda 计数 |
-| **Strict** | 全一致 | 全一致 | 全一致 | 全一致 |
-
-Strict 模式下未达一致的任务自动标记为 `needs_review`，进入冲突裁决流程。
-
----
-
-## 架构 / Architecture
-
-```mermaid
-graph LR
-    S["Schema<br/>定义"] --> P["LLM 预标注<br/>（可选）"]
-    P --> G["HTML 生成器<br/>独立文件"]
-    G --> B["浏览器<br/>离线标注"]
-    B --> R["结果<br/>JSON/JSONL/CSV"]
-    R --> Q["质量分析<br/>LLM 分析"]
-    R --> M["合并<br/>3 种策略"]
-    M --> IAA["IAA 指标<br/>κ / α"]
-    M --> D["仪表盘<br/>HTML 报告"]
-
-    style G fill:#0969da,color:#fff,stroke:#0969da
-    style M fill:#8b5cf6,color:#fff,stroke:#8b5cf6
-    style IAA fill:#2da44e,color:#fff,stroke:#2da44e
-    style D fill:#e5534b,color:#fff,stroke:#e5534b
-    style S fill:#1a1a2e,color:#e0e0e0,stroke:#444
-    style P fill:#1a1a2e,color:#e0e0e0,stroke:#444
-    style B fill:#1a1a2e,color:#e0e0e0,stroke:#444
-    style R fill:#1a1a2e,color:#e0e0e0,stroke:#444
-    style Q fill:#1a1a2e,color:#e0e0e0,stroke:#444
-```
-
-### 标注管线 / Annotation Pipeline
-
-| 步骤 | 命令 | 产出 |
-|:---|:---|:---|
-| 1. 生成指南 | `knowlyr-datalabel gen-guidelines schema.json` | `guide.md`（可选） |
-| 2. LLM 预标注 | `knowlyr-datalabel prelabel schema.json tasks.json` | `pre.json`（可选） |
-| 3. 生成界面 | `knowlyr-datalabel create schema.json tasks.json` | `annotator.html` |
-| 4. 分发标注 | 发送 HTML 给标注员 | 浏览器中完成标注 |
-| 5. 收集结果 | 标注员导出 JSON/JSONL/CSV | `results_*.json` |
-| 6. 质量分析 | `knowlyr-datalabel quality schema.json results_*.json` | `report.json`（可选） |
-| 7. 合并分析 | `knowlyr-datalabel merge results_*.json` | `merged.json` + IAA |
-| 8. 进度仪表盘 | `knowlyr-datalabel dashboard results_*.json` | `dashboard.html` |
-
----
-
-## 核心创新 / Key Innovations
-
-### 1. 零服务器标注架构 / Serverless Annotation Architecture
-
-生成的 HTML 包含所有样式、逻辑和数据——无需服务器、无需网络、无需安装。标注数据保存在 `localStorage`，支持断点续标。
-
-- **零依赖部署**：发送 HTML 文件即完成分发
-- **离线可用**：飞机模式、内网环境均可使用
-- **暗黑模式**：一键切换，跟随系统偏好
-- **快捷键**：`←` `→` 导航、数字键评分/选择、`Ctrl+Z` 撤销
-- **大数据集**：任务侧边栏 + 分页 (25/50/100/200) + 搜索过滤，支持 1000+ 任务
-
-### 2. LLM 辅助预标注与质量分析 / LLM-Assisted Pre-Labeling and Quality Analysis
-
-LLM 介入标注管线的三个环节，从"人工从零标注"转变为"人工校准 LLM 预标"：
-
-| 环节 | 功能 | 效果 |
-|:---|:---|:---|
-| **预标注** | LLM 批量生成初始标签 | 标注员从"校准"开始，效率提升 |
-| **质量分析** | 检测可疑标注、分析分歧原因 | 量化质量问题，指导修订 |
-| **指南生成** | 根据 Schema 和样例生成标注指南 | 消除指南编写的冷启动 |
-
-支持三个 LLM Provider：
-
-| Provider | 环境变量 | 默认模型 |
-|:---|:---|:---|
-| Moonshot (Kimi) | `MOONSHOT_API_KEY` | moonshot-v1-8k |
-| OpenAI | `OPENAI_API_KEY` | gpt-4o-mini |
-| Anthropic | `ANTHROPIC_API_KEY` | claude-sonnet-4-20250514 |
-
-### 3. 多指标标注者间一致性 / Multi-Metric Inter-Annotator Agreement
-
-三种 IAA 指标覆盖不同场景：
-
-| 指标 | 适用场景 | 范围 |
-|:---|:---|:---|
-| Cohen's $\kappa$ | 两标注者 | $[-1, 1]$ |
-| Fleiss' $\kappa$ | 多标注者、名义变量 | $[-1, 1]$ |
-| Krippendorff's $\alpha$ | 多标注者、支持缺失数据 | $[-1, 1]$ |
-
-输出两两一致矩阵 + 总体一致性 + 分歧任务列表。一致率 <40% 时建议回顾标注指南。
-
-```bash
-knowlyr-datalabel iaa ann1.json ann2.json ann3.json
-```
-
-### 4. 多策略结果合并 / Multi-Strategy Result Merging
-
-三种合并策略适配不同质量要求：`majority`（通用）、`average`（连续评分）、`strict`（高质量要求，未一致标记 `needs_review`）。
-
-支持 Borda 计数法合并排序标注，交集/并集策略合并多选标注。
-
-### 5. 可视化分析仪表盘 / Visual Analytics Dashboard
-
-从标注结果生成独立 HTML 仪表盘（同样零依赖、离线可用）：
-
-| 区块 | 内容 |
-|:---|:---|
-| 概览卡片 | 总任务数、标注员数、平均完成率、一致率 |
-| 标注员进度 | 每位标注员的完成进度条 |
-| 标注值分布 | SVG 柱状图展示标注值分布 |
-| 一致性热力图 | Cohen's $\kappa$ 两两矩阵 + Fleiss' $\kappa$ + Krippendorff's $\alpha$ |
-| 标注分歧表 | 存在分歧的任务列表（支持搜索过滤） |
-| 时间分析 | 按天统计标注量趋势图 |
-
-### 6. 五种标注类型 / Five Annotation Types
-
-通过 Schema 中的 `annotation_config` 配置，覆盖主流标注场景：
-
-| 类型 | 标签空间 | 适用场景 |
-|:---|:---|:---|
-| 评分 Scoring | $\mathbb{R}$ | 质量评分、相关性打分 |
-| 单选 Single Choice | $C$ | 情感分类、意图识别 |
-| 多选 Multi Choice | $2^C$ | 多标签分类、属性标注 |
-| 文本 Text | $\Sigma^*$ | 翻译、纠错、改写 |
-| 排序 Ranking | $S_k$ | 偏好排序、RLHF 比较 |
-
-### 7. DataRecipe 集成 / DataRecipe Integration
-
-直接从 DataRecipe 分析结果生成标注界面——自动推断 Schema、提取样例、生成任务：
-
-```bash
-knowlyr-datalabel generate ./analysis_output/my_dataset/
-```
-
-### 8. 冲突裁决 / Conflict Adjudication
-
-冲突裁决工具提供三种策略：多数投票、专家优先、最长回答，通过 MCP `adjudicate` 工具或 CLI 调用。
-
----
-
-## 快速开始 / Quick Start
+## 安装
 
 ```bash
 pip install knowlyr-datalabel
@@ -251,20 +52,30 @@ pip install knowlyr-datalabel[all]      # 全部功能
 
 </details>
 
+## 快速开始
+
+### CLI
+
 ```bash
-# 1. 创建标注界面
+# 1. 创建独立 HTML 标注界面
 knowlyr-datalabel create schema.json tasks.json -o annotator.html
 
-# 2. LLM 预标注（可选）
+# 2. 可选：先用 LLM 批量预标注
 knowlyr-datalabel prelabel schema.json tasks.json -o pre.json -p moonshot
 
-# 3. 浏览器打开 annotator.html，完成标注，导出结果
+# 3. 浏览器打开 annotator.html 离线完成标注并导出结果
 
-# 4. 合并多标注员结果 + IAA 分析
+# 4. 合并多标注员结果并计算 IAA
 knowlyr-datalabel merge ann1.json ann2.json ann3.json -o merged.json
 
-# 5. 生成进度仪表盘
+# 5. 生成离线进度与一致性仪表盘
 knowlyr-datalabel dashboard ann1.json ann2.json -o dashboard.html
+```
+
+也可以直接从 DataRecipe 分析结果生成标注界面：
+
+```bash
+knowlyr-datalabel generate ./analysis_output/my_dataset/
 ```
 
 <details>
@@ -312,10 +123,45 @@ print(f"Krippendorff's α: {metrics['krippendorff_alpha']:.3f}")
 
 ---
 
-## 标注类型 / Annotation Types
+## 核心创新
+
+### 1. 零服务器离线 HTML 标注界面
+
+生成的 HTML 文件内嵌所有样式、脚本与任务数据，标注进度自动保存在 `localStorage`：
+- **零运维分发**：直接把单个 HTML 发给标注员即可开工。
+- **离线可用**：内网与无网环境下同样正常使用。
+- **高效交互**：支持暗黑模式、快捷键（`←` `→`、数字键、`Ctrl+Z` 撤销）、任务侧边栏、分页（25/50/100/200）与搜索过滤，可承载 1,000+ 任务。
+
+### 2. 多指标一致性分析与结果合并
+
+内置 Cohen's $\kappa$（双人）、Fleiss' $\kappa$（多人名义变量）与 Krippendorff's $\alpha$（多人且支持缺失值），输出两两一致矩阵与分歧任务列表：
+
+```bash
+knowlyr-datalabel iaa ann1.json ann2.json ann3.json
+```
+
+支持 `majority`、`average`、`strict` 三种合并策略（排序采用 Borda 计数、多选支持交集/并集，`strict` 模式下未一致项自动标记 `needs_review`），并配套冲突裁决工具（多数投票、专家优先、最长回答）。
+
+### 3. 可视化分析仪表盘
+
+从标注结果生成同样零依赖、离线可用的 HTML 仪表盘，包含概览卡片、标注员进度条、SVG 标签分布柱状图、Cohen's $\kappa$ 一致性热力图、可搜索分歧表与按天统计趋势图。
+
+---
+
+## 标注类型
+
+通过 Schema 中的 `annotation_config` 配置 5 种主流标注场景：
+
+| 类型 | 标签空间 | 适用场景 |
+|:---|:---|:---|
+| 评分 (Scoring) | $\mathbb{R}$ | 质量评分、相关性打分 |
+| 单选 (Single Choice) | $C$ | 情感分类、意图识别 |
+| 多选 (Multi Choice) | $2^C$ | 多标签分类、属性标注 |
+| 文本 (Text) | $\Sigma^*$ | 翻译、纠错、改写 |
+| 排序 (Ranking) | $S_k$ | 偏好排序、RLHF 比较 |
 
 <details>
-<summary>5 种标注类型配置详情</summary>
+<summary>5 种标注类型 JSON 配置详情</summary>
 
 ### 1. 评分 Scoring（默认）
 
@@ -390,40 +236,31 @@ print(f"Krippendorff's α: {metrics['krippendorff_alpha']:.3f}")
 
 ---
 
-## LLM 辅助标注 / LLM Assisted Annotation
+## LLM 辅助标注
 
-### 预标注 / Pre-Labeling
+支持三个 LLM Provider：
+
+| Provider | 环境变量 | 默认模型 |
+|:---|:---|:---|
+| Moonshot (Kimi) | `MOONSHOT_API_KEY` | `moonshot-v1-8k` |
+| OpenAI | `OPENAI_API_KEY` | `gpt-4o-mini` |
+| Anthropic | `ANTHROPIC_API_KEY` | `claude-sonnet-4-20250514` |
 
 ```bash
-# Kimi 预标注
+# 批量预标注
 knowlyr-datalabel prelabel schema.json tasks.json -o pre.json -p moonshot
+knowlyr-datalabel prelabel schema.json tasks.json -o pre.json -p openai -m gpt-4o-mini --batch-size 10
 
-# OpenAI 预标注
-knowlyr-datalabel prelabel schema.json tasks.json -o pre.json -p openai
-
-# 指定模型和批大小
-knowlyr-datalabel prelabel schema.json tasks.json -o pre.json -p moonshot -m kimi-k2 --batch-size 10
-```
-
-### 质量分析 / Quality Analysis
-
-```bash
-# 单标注员质量检查
-knowlyr-datalabel quality schema.json results.json -o report.json -p moonshot
-
-# 多标注员分歧分析
+# 单人质量检查或多人分歧分析
 knowlyr-datalabel quality schema.json ann1.json ann2.json -o report.json
-```
 
-### 指南生成 / Guidelines Generation
-
-```bash
+# 根据 Schema 与样例自动生成标注指南
 knowlyr-datalabel gen-guidelines schema.json -t tasks.json -o guidelines.md -l zh
 ```
 
 ---
 
-## MCP 服务器 / MCP Server
+## MCP 服务器
 
 ```json
 {
@@ -463,7 +300,7 @@ knowlyr-datalabel gen-guidelines schema.json -t tasks.json -o guidelines.md -l z
 
 ---
 
-## CLI 参考 / CLI Reference
+## CLI 参考与 Docker
 
 <details>
 <summary>完整命令列表</summary>
@@ -487,25 +324,118 @@ knowlyr-datalabel gen-guidelines schema.json -t tasks.json -o guidelines.md -l z
 
 </details>
 
----
-
-## Docker
+<details>
+<summary>Docker 运行方式</summary>
 
 ```bash
 docker build -t knowlyr-datalabel .
 
-# 创建标注界面
 docker run --rm -v $(pwd):/data knowlyr-datalabel \
   create schema.json tasks.json -o annotator.html
 
-# 合并标注结果
 docker run --rm -v $(pwd):/data knowlyr-datalabel \
   merge ann1.json ann2.json -o merged.json
 ```
 
+</details>
+
 ---
 
-## 生态系统 / Ecosystem
+## 架构
+
+```mermaid
+graph LR
+    S["Schema<br/>定义"] --> P["LLM 预标注<br/>（可选）"]
+    P --> G["HTML 生成器<br/>独立文件"]
+    G --> B["浏览器<br/>离线标注"]
+    B --> R["结果<br/>JSON/JSONL/CSV"]
+    R --> Q["质量分析<br/>LLM 分析"]
+    R --> M["合并<br/>3 种策略"]
+    M --> IAA["IAA 指标<br/>κ / α"]
+    M --> D["仪表盘<br/>HTML 报告"]
+
+    style G fill:#0969da,color:#fff,stroke:#0969da
+    style M fill:#8b5cf6,color:#fff,stroke:#8b5cf6
+    style IAA fill:#2da44e,color:#fff,stroke:#2da44e
+    style D fill:#e5534b,color:#fff,stroke:#e5534b
+    style S fill:#1a1a2e,color:#e0e0e0,stroke:#444
+    style P fill:#1a1a2e,color:#e0e0e0,stroke:#444
+    style B fill:#1a1a2e,color:#e0e0e0,stroke:#444
+    style R fill:#1a1a2e,color:#e0e0e0,stroke:#444
+    style Q fill:#1a1a2e,color:#e0e0e0,stroke:#444
+```
+
+### 标注管线
+
+| 步骤 | 命令 | 产出 |
+|:---|:---|:---|
+| 1. 生成指南 | `knowlyr-datalabel gen-guidelines schema.json` | `guide.md`（可选） |
+| 2. LLM 预标注 | `knowlyr-datalabel prelabel schema.json tasks.json` | `pre.json`（可选） |
+| 3. 生成界面 | `knowlyr-datalabel create schema.json tasks.json` | `annotator.html` |
+| 4. 分发标注 | 发送 HTML 给标注员 | 浏览器中完成标注 |
+| 5. 收集结果 | 标注员导出 JSON/JSONL/CSV | `results_*.json` |
+| 6. 质量分析 | `knowlyr-datalabel quality schema.json results_*.json` | `report.json`（可选） |
+| 7. 合并分析 | `knowlyr-datalabel merge results_*.json` | `merged.json` + IAA |
+| 8. 进度仪表盘 | `knowlyr-datalabel dashboard results_*.json` | `dashboard.html` |
+
+---
+
+## 问题陈述
+
+数据标注流程通常面临三个痛点：
+
+| 根本性问题 | 形式化定义 | 现有工具局限 | DataLabel 的方法 |
+|:---|:---|:---|:---|
+| **部署壁垒** | 标注平台需要服务器、数据库与运维环境，部署成本高于标注本身 | 重量级标注平台依赖容器栈与后台服务 | 零服务器：生成独立 HTML，浏览器直接打开，离线可用 |
+| **冷启动延迟** | 标注员从零开始标注，前期效率低，标注指南编写耗时 | 缺少预标注和指南生成能力 | LLM 预标注 + 自动指南生成，人工从校准而非从零开始 |
+| **质量黑箱** | 标注质量缺少量化指标，分歧处理凭经验，一致性 $\kappa$ 未知 | 基础工具不提供 IAA，或仅支持两人比较 | 多指标一致性分析（Cohen's / Fleiss' $\kappa$ / Krippendorff's $\alpha$）+ LLM 分歧分析 + 可视化仪表盘 |
+
+---
+
+## 形式化框架
+
+### 标注模型
+
+标注任务形式化为四元组 $\mathcal{L} = \langle X, Y, A, \phi \rangle$：
+
+| 符号 | 定义 | 说明 |
+|:---|:---|:---|
+| $X = \{x_1, \ldots, x_n\}$ | 待标注样本集 | 由 Schema 定义字段结构 |
+| $Y$ | 标签空间 | $Y \in \{\mathbb{R}, C, 2^C, \Sigma^*, S_k\}$，对应 5 种标注类型 |
+| $A = \{a_1, \ldots, a_m\}$ | 标注者集合 | 人工标注者 + LLM 预标注者 |
+| $\phi: X \times A \to Y$ | 标注函数 | $\phi(x, a)$ 为标注者 $a$ 对样本 $x$ 的标签 |
+
+### 标注者间一致性 (IAA)
+
+**Cohen's Kappa**（两标注者）：
+
+$$\kappa = \frac{p_o - p_e}{1 - p_e}$$
+
+其中 $p_o$ 为观测一致率，$p_e$ 为随机一致率。$\kappa > 0.8$ 表示高度一致，$\kappa < 0.4$ 表示标注指南需修订。
+
+**Fleiss' Kappa**（多标注者名义变量）：
+
+$$\kappa_F = \frac{\bar{P} - \bar{P}_e}{1 - \bar{P}_e}, \quad \bar{P} = \frac{1}{N} \sum_i P_i, \quad P_i = \frac{1}{n(n-1)} \sum_k n_{ik}(n_{ik} - 1)$$
+
+**Krippendorff's Alpha**（支持缺失数据、多类型量表）：
+
+$$\alpha = 1 - \frac{D_o}{D_e}$$
+
+其中 $D_o$ 为观测不一致度，$D_e$ 为期望不一致度。
+
+### 合并策略
+
+| 策略 | 评分 | 单选 | 多选 | 排序 |
+|:---|:---|:---|:---|:---|
+| **Majority** | 众数 | 众数 | 交集/并集 | Borda 计数 |
+| **Average** | 算术平均 | 众数 | 交集/并集 | Borda 计数 |
+| **Strict** | 全一致 | 全一致 | 全一致 | 全一致 |
+
+Strict 模式下未达一致的任务自动标记为 `needs_review`，进入冲突裁决流程。
+
+---
+
+## 生态系统
 
 <details>
 <summary>架构图</summary>
@@ -553,20 +483,20 @@ graph LR
 
 ---
 
-## 开发 / Development
+## 开发
 
 ```bash
 git clone https://github.com/knowlyr/data-label.git
 cd data-label
-pip install -e ".[all,dev]"
-pytest    # 296 测试用例
+pip install -e ".[dev,mcp]"
+pytest
 ```
 
-**CI**：GitHub Actions，Python 3.10+，Codecov 覆盖率。Tag push 自动发布 PyPI + GitHub Release。
+CI 通过 GitHub Actions 在 Python 3.10–3.13 上自动运行测试。
 
 ---
 
-## 参考文献 / References
+## 参考文献
 
 - **Inter-Annotator Agreement** — Artstein, R. & Poesio, M., 2008. *Inter-Coder Agreement for Computational Linguistics.* Computational Linguistics — IAA 指标的系统性综述
 - **Cohen's Kappa** — Cohen, J., 1960. *A Coefficient of Agreement for Nominal Scales.* Educational and Psychological Measurement — 两标注者一致性度量
@@ -577,7 +507,7 @@ pytest    # 296 测试用例
 
 ---
 
-## 许可证 / License
+## 许可证
 
 [MIT](LICENSE)
 
