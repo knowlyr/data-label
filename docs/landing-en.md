@@ -12,9 +12,9 @@
 
 <p><em>Generate self-contained HTML files for offline annotation. No server, no network, no deployment.</em></p>
 
-<a href="https://github.com/liuxiaotong/data-label">GitHub</a> ·
-<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a> ·
-<a href="https://knowlyr.com">knowlyr.com</a>
+<a href="https://knowlyr.com/en/opensource/data-label.html">Project Page</a> ·
+<a href="https://github.com/knowlyr/data-label">GitHub</a> ·
+<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a>
 
 </div>
 
@@ -99,7 +99,7 @@ graph LR
 
 ## Ecosystem
 
-DataLabel is part of the **knowlyr** data infrastructure:
+DataLabel is part of the **Knowlyr** data infrastructure:
 
 | Layer | Project | Role |
 |:---|:---|:---|
@@ -111,9 +111,10 @@ DataLabel is part of the **knowlyr** data infrastructure:
 
 <div align="center">
 <br/>
-<a href="https://github.com/liuxiaotong/data-label">GitHub</a> ·
-<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a> ·
-<a href="https://knowlyr.com">knowlyr.com</a>
+<a href="https://knowlyr.com/en/opensource/data-label.html">Project Page</a> ·
+<a href="https://github.com/knowlyr/data-label">GitHub</a> ·
+<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a>
 <br/><br/>
-<sub><a href="https://github.com/liuxiaotong">knowlyr</a> -- serverless annotation with LLM pre-labeling and inter-annotator agreement</sub>
+<sub>DataLabel — serverless annotation with LLM pre-labeling and inter-annotator agreement</sub><br/>
+<sub>Built by <a href="https://github.com/knowlyr">Knowlyr（集识光年）</a> · <a href="https://knowlyr.com">knowlyr.com</a> · <a href="https://knowlyrlab.com">Seven Eighths Lab</a></sub>
 </div>

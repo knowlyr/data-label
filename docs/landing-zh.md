@@ -12,9 +12,9 @@
 
 <p><em>生成独立 HTML 文件，离线完成标注。无需服务器、无需网络、无需部署。</em></p>
 
-<a href="https://github.com/liuxiaotong/data-label">GitHub</a> ·
-<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a> ·
-<a href="https://knowlyr.com">knowlyr.com</a>
+<a href="https://knowlyr.com/opensource/data-label.html">官网介绍</a> ·
+<a href="https://github.com/knowlyr/data-label">GitHub</a> ·
+<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a>
 
 </div>
 
@@ -99,7 +99,7 @@ graph LR
 
 ## 生态系统
 
-DataLabel 是 **knowlyr** 数据基础设施的一部分：
+DataLabel 是 **Knowlyr（集识光年）** 数据基础设施的一部分：
 
 | 层 | 项目 | 职责 |
 |:---|:---|:---|
@@ -111,9 +111,10 @@ DataLabel 是 **knowlyr** 数据基础设施的一部分：
 
 <div align="center">
 <br/>
-<a href="https://github.com/liuxiaotong/data-label">GitHub</a> ·
-<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a> ·
-<a href="https://knowlyr.com">knowlyr.com</a>
+<a href="https://knowlyr.com/opensource/data-label.html">官网介绍</a> ·
+<a href="https://github.com/knowlyr/data-label">GitHub</a> ·
+<a href="https://pypi.org/project/knowlyr-datalabel/">PyPI</a>
 <br/><br/>
-<sub><a href="https://github.com/liuxiaotong">knowlyr</a> -- 零服务器标注框架，LLM 预标注与标注者间一致性分析</sub>
+<sub>DataLabel — 零服务器标注框架，LLM 预标注与标注者间一致性分析</sub><br/>
+<sub>Built by <a href="https://github.com/knowlyr">Knowlyr（集识光年）</a> · <a href="https://knowlyr.com">knowlyr.com</a> · <a href="https://knowlyrlab.com">Seven Eighths Lab</a></sub>
 </div>
