@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    { name = "Liu Kai", email = "mrliukai@gmail.com" }
+    { name = "Knowlyr" }
 ]
 keywords = ["annotation", "labeling", "data-labeling", "data-annotation", "machine-learning", "training-data", "ai"]
 classifiers = [
@@ -49,10 +49,10 @@ knowlyr-datalabel = "datalabel.cli:main"
 knowlyr-datalabel = "datalabel.mcp_server:serve"
 
 [project.urls]
-Homepage = "https://github.com/liuxiaotong/data-label"
-Documentation = "https://github.com/liuxiaotong/data-label#readme"
-Repository = "https://github.com/liuxiaotong/data-label"
-Issues = "https://github.com/liuxiaotong/data-label/issues"
+Homepage = "https://knowlyr.com/opensource/data-label.html"
+Documentation = "https://github.com/knowlyr/data-label#readme"
+Repository = "https://github.com/knowlyr/data-label"
+Issues = "https://github.com/knowlyr/data-label/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/datalabel"]
