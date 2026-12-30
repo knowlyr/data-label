@@ -470,7 +470,7 @@ graph LR
 
 | Layer | Project | Description | Repo |
 |:---|:---|:---|:---|
-| Discovery | **AI Dataset Radar** | Dataset competitive intelligence and trend tracking | [GitHub](https://github.com/liuxiaotong/ai-dataset-radar) |
+| Discovery | **AI Dataset Radar** | Dataset competitive intelligence and trend tracking | [GitHub](https://github.com/knowlyr/ai-dataset-radar) |
 | Analysis | **DataRecipe** | Reverse analysis, schema extraction, cost estimation | [GitHub](https://github.com/knowlyr/data-recipe) |
 | Production | **DataSynth** | LLM batch synthesis | [GitHub](https://github.com/knowlyr/data-synth) |
 | Production | **DataLabel** | Serverless annotation, LLM pre-labeling, IAA analysis | You are here |
