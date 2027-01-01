@@ -442,7 +442,7 @@ Strict 模式下未达一致的任务自动标记为 `needs_review`，进入冲�
 
 ```mermaid
 graph LR
-    Radar["Radar<br/>数据发现"] --> Recipe["Recipe<br/>逆向分析"]
+    Radar["Radar<br/>数据发现"] --> Recipe["Recipe<br/>数据集解析"]
     Recipe --> Synth["Synth<br/>数据合成"]
     Recipe --> Label["Label<br/>数据标注"]
     Synth --> Check["Check<br/>质量验证"]
